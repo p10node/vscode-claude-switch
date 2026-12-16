@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A narrow panel no longer cuts off the quota line of an account. When the line of any account does not fit, every row drops the labels and keeps the numbers: `Session 12% · All models 34% · resets Nov 19` becomes `12% · 34% · Nov 19`. Hover a number to see which limit it is.
+
 ## 0.3.2
 
 - The background quota scan now runs every 30 minutes instead of every 5 (`claudeSwitch.quotaAutoRefreshMinutes`). Fewer requests keep clear of the rate limit of Claude's usage API: once hit, it leaves an account without quota for about an hour. A manual **Check Quota** still runs right away.

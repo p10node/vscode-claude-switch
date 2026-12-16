@@ -194,6 +194,17 @@ button {
   opacity: 0.8;
 }
 
+/* Narrow panel (`fit` in cards.ts): the quota line keeps its numbers, "12% · 34% · Nov 19".
+   The labels leave the layout but stay in the accessibility tree. */
+.qp-list.compact .qp-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .qp-tools {
   grid-column: 3;
   display: none;

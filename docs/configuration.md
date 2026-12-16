@@ -23,7 +23,7 @@
 
 ## Views
 
-- **List** (default, `cards`): a filter box and one two-line row per account (email, quota, weekly reset date; `claudeSwitch.resetDisplay` switches it to the 5-hour session reset). Click a row or press Enter to show its usage bars, folder, key and a row of action icons. ↑ ↓ move between rows; Esc clears the filter.
+- **List** (default, `cards`): a filter box and one two-line row per account (email, quota, weekly reset date; `claudeSwitch.resetDisplay` switches it to the 5-hour session reset). When the panel is too narrow for the quota of any account, every row shows only the numbers (`12% · 34% · Nov 19` instead of `Session 12% · All models 34% · resets Nov 19`); hover a number to see which limit it is. Click a row or press Enter to show its usage bars, folder, key and a row of action icons. ↑ ↓ move between rows; Esc clears the filter.
 - **Tree**: a native tree; expand an account to see its details. Actions are in the inline buttons and the right-click menu.
 
 To change the view, use **Show as Tree** or **Show as Cards** (the list) in the panel's `…` menu, or set `claudeSwitch.viewStyle`.

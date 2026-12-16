@@ -135,6 +135,9 @@ function splitLabel(label: string): { name: string; period: string } {
   return { name, period };
 }
 
+/** Tooltip of one limit: "Current week (all models): 34% used, resets Nov 19 at 11:59am". */
+const limitTitle = (l: CardLimit): string => `${l.label}: ${l.percent}% used${l.resets ? `, resets ${l.resets}` : ''}`;
+
 // ───────────────────────── pieces ─────────────────────────
 
 function statusIcon(p: CardProfile): HTMLElement {
@@ -157,14 +160,16 @@ function summary(p: CardProfile): Child[] {
   const u = p.usage;
   if (!u) return ['Quota not checked yet'];
   if (!u.limits.length) return ['No subscription quota reported'];
+  // "Session 12% · All models 34% · resets Nov 19". The labels are `.qp-word`: a narrow panel hides them (see `fit`).
+  const word = (text: string) => h('span', { class: 'qp-word', text });
   const out: Child[] = [];
   u.limits.forEach((l, i) => {
     if (i) out.push(' · ');
-    out.push(`${splitLabel(l.label).name} ${l.percent}%`);
+    out.push(h('span', { title: limitTitle(l) }, word(`${splitLabel(l.label).name} `), `${l.percent}%`));
   });
   const reset = rowReset(u.limits, current?.resetDisplay ?? 'weekly');
-  if (reset) out.push(h('span', { text: ` · resets ${reset.text}`, title: `${reset.limit.label} resets ${reset.limit.resets}` }));
-  return out;
+  if (reset) out.push(' · ', h('span', { title: `${reset.limit.label} resets ${reset.limit.resets}` }, word('resets '), reset.text));
+  return [h('span', { class: 'qp-quota' }, ...out)];
 }
 
 function rowTools(p: CardProfile): HTMLElement[] {
@@ -190,7 +195,7 @@ function limitBlock(l: CardLimit, showReset: boolean): HTMLElement {
   const { name, period } = splitLabel(l.label);
   return h(
     'div',
-    { class: 'limit', title: `${l.label}: ${l.percent}% used${l.resets ? `, resets ${l.resets}` : ''}` },
+    { class: 'limit', title: limitTitle(l) },
     h(
       'div',
       { class: 'limit-top' },
@@ -413,6 +418,29 @@ list.addEventListener('keydown', (e) => {
   else rows[i - 1].focus();
 });
 
+/**
+ * Narrow panel: when the quota line of any account no longer fits, every row drops the labels and
+ * keeps the numbers ("12% · 34% · Nov 19"). All rows change together, so a number means the same
+ * in every row. The room counts the width of the row's hover buttons as free, so hovering or
+ * opening a row never changes the lines.
+ */
+function fit(): void {
+  list.classList.remove('compact');
+  let clipped = false;
+  for (const quota of list.querySelectorAll<HTMLElement>('.qp-quota')) {
+    const line = quota.parentElement as HTMLElement;
+    const tools = quota.closest('.qp-row')?.querySelector<HTMLElement>('.qp-tools');
+    const room = line.getBoundingClientRect().width + (tools?.getBoundingClientRect().width ?? 0);
+    if (quota.getBoundingClientRect().width > room) {
+      clipped = true;
+      break;
+    }
+  }
+  list.classList.toggle('compact', clipped);
+}
+
+new ResizeObserver(fit).observe(list);
+
 function renderList(): void {
   if (!current) return;
   clearBtn.hidden = !filter;
@@ -435,6 +463,7 @@ function renderList(): void {
   if (!active.length && !others.length) nodes.push(h('div', { class: 'qp-empty', text: `No account matches “${filter.trim()}”.` }));
   nodes.push(h('div', { class: 'qp-sep spacer' }), addRow());
   list.replaceChildren(...nodes);
+  fit();
   if (focused) list.querySelector<HTMLElement>(`[data-focus="${CSS.escape(focused)}"]`)?.focus();
 }
 
