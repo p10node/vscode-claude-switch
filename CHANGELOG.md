@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.3
 
 - A narrow panel no longer cuts off the quota line of an account. When the line of any account does not fit, every row drops the labels and keeps the numbers: `Session 12% · All models 34% · resets Nov 19` becomes `12% · 34% · Nov 19`. Hover a number to see which limit it is.
 
